@@ -327,6 +327,9 @@ class QuotesSync:
             RETURNING correlative
         """
 
+        # operation_comments: usar 'notes' del quote si viene con valor
+        operation_comments = quote.get('notes') or ''
+
         self.pg_cursor.execute(sql_operation, (
             'BUDGET',  # operation_type
             str(quote_number),  # document_no
@@ -370,7 +373,7 @@ class QuotesSync:
             '02',  # coin_code (código de moneda)
             '',  # control_no (vacío)
             '',  # description (vacío)
-            '',  # operation_comments (vacío)
+            operation_comments,  # operation_comments (notes del quote si tiene valor)
             '',  # address_send (vacío)
             '',  # contact_send (vacío)
             ''   # phone_send (vacío)
@@ -1268,6 +1271,9 @@ class QuotesSync:
             RETURNING correlative
         """
 
+        # operation_comments: usar 'notes' del order si viene con valor
+        operation_comments = order.get('notes') or ''
+
         self.pg_cursor.execute(sql_operation, (
             'ORDER',
             str(quote_number),
@@ -1291,7 +1297,7 @@ class QuotesSync:
             total_net_cost, total_tax_cost, total_cost, total_exempt,
             shopping_order_date, '',
             True, False, '02',
-            '', '', '',
+            '', '', operation_comments,
             '', '', ''
         ))
 
