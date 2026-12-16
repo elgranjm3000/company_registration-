@@ -6087,7 +6087,22 @@ class SystemTrayService:
                 )
 
                 if response.status_code == 200:
-                    data = response.json()
+                    try:
+                        data = response.json()
+                    except ValueError:
+                        _ct = response.headers.get('Content-Type', 'desconocido')
+                        _body = (response.text or '')[:300].replace('\n', ' ').replace('\r', ' ')
+                        _redirs = ' -> '.join(
+                            f"{h.status_code} {h.headers.get('Location', '')}" for h in response.history
+                        ) or 'ninguna'
+                        print(f"[AUTH] Respuesta 200 no es JSON (Content-Type: {_ct}; URL final: {response.url}; redirecciones: {_redirs})")
+                        print(f"[AUTH] Cuerpo de la respuesta: {_body!r}")
+                        mostrar_banner(
+                            "Error",
+                            f"El servidor respondio 200 pero no envio JSON.\nContent-Type: {_ct}\nCuerpo: {_body}",
+                            duracion=10
+                        )
+                        return False
                     if data.get('success'):
                         user_data = data.get('data', {})
                         user = user_data.get('user', {})
@@ -6109,14 +6124,16 @@ class SystemTrayService:
                         return True
 
                 # Error de autenticacion - preparar mensaje y reintentar
-                error_msg = "Clave incorrecta. Intente de nuevo."
+                error_msg = f"Clave incorrecta (HTTP {response.status_code}). Intente de nuevo."
                 try:
                     error_data = response.json()
                     server_msg = error_data.get('message', '')
                     if server_msg:
                         error_msg = f"Clave incorrecta: {server_msg}"
-                except Exception:
-                    pass
+                except ValueError:
+                    _ct = response.headers.get('Content-Type', 'desconocido')
+                    _body = (response.text or '')[:300].replace('\n', ' ').replace('\r', ' ')
+                    print(f"[AUTH] Respuesta HTTP {response.status_code} no es JSON (Content-Type: {_ct}; URL final: {response.url}): {_body!r}")
 
                 print(f"[AUTH] Credenciales invalidas, reintentando...")
                 # Pequena pausa antes de mostrar el dialogo otra vez
