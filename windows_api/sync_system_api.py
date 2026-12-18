@@ -3379,7 +3379,7 @@ class ConfigWindow:
             self.root.title("⚙️ Nueva Configuración - Sincronizador API")
 
         # Variables
-        self.api_url_var = tk.StringVar(value=existing_config.get('api_url', "https://chrystal.com.ve/mobiletest/public/api"))
+        self.api_url_var = tk.StringVar(value=existing_config.get('api_url', "https://ss.chrystal.com.ve/api"))
         self.api_key_var = tk.StringVar()  # API Key nunca se carga de config existente
 
         self.pg_host_var = tk.StringVar(value=existing_config.get('postgres_host', "localhost"))
@@ -6070,7 +6070,7 @@ class SystemTrayService:
 
                 # Validar credenciales contra la API
                 import requests
-                api_url = self.config.get('api_url', 'https://chrystal.com.ve/mobiletest/public/api')
+                api_url = self.config.get('api_url', 'https://ss.chrystal.com.ve/api')
                 response = requests.post(
                     f"{api_url}/auth/login",
                     headers={
@@ -7351,7 +7351,7 @@ def _handle_config_window(result_path: str) -> None:
             self.setWindowFlags(self.windowFlags() & ~Qt.WindowContextHelpButtonHint)
 
             # Variables del formulario
-            self.api_url = existing_config.get('api_url', 'https://chrystal.com.ve/mobiletest/public/api')
+            self.api_url = existing_config.get('api_url', 'https://ss.chrystal.com.ve/api')
             self.api_key = ''
             self.pg_host = existing_config.get('postgres_host', 'localhost')
             self.pg_port = str(existing_config.get('postgres_port', '5432'))
@@ -8667,7 +8667,7 @@ def main():
             # ---- CAMINO 1: PRIMERA CONFIGURACIÓN ----
             # Validar identidad del usuario (email/password) antes de configurar
             try:
-                _cfg_first = {'api_url': 'https://chrystal.com.ve/mobiletest/public/api'}
+                _cfg_first = {'api_url': 'https://ss.chrystal.com.ve/api'}
                 _tray_first = SystemTrayService(_cfg_first, None)
                 if not _tray_first.reautenticar_usuario():
                     print("❌ Verificación de identidad fallida o cancelada")
@@ -8730,7 +8730,7 @@ def main():
                     _key = _cfg.get('api_key', '')
                     if _key:
                         print("🔐 Validando API Key...")
-                        _auth = APIAuthManager(base_url=_cfg.get('api_url', 'https://chrystal.com.ve/mobiletest/public/api'))
+                        _auth = APIAuthManager(base_url=_cfg.get('api_url', 'https://ss.chrystal.com.ve/api'))
                         _cv_ping = _get_chrystal_version({
                             'host': _cfg.get('postgres_host', ''),
                             'port': _cfg.get('postgres_port', ''),
@@ -8765,7 +8765,7 @@ def main():
             _key = _cfg.get('api_key', '')
             if _key:
                 print("🔐 Validando API Key...")
-                _auth = APIAuthManager(base_url=_cfg.get('api_url', 'https://chrystal.com.ve/mobiletest/public/api'))
+                _auth = APIAuthManager(base_url=_cfg.get('api_url', 'https://ss.chrystal.com.ve/api'))
                 _cv_ping = _get_chrystal_version({
                     'host': _cfg.get('postgres_host', ''),
                     'port': _cfg.get('postgres_port', ''),
@@ -8861,7 +8861,7 @@ def main():
                 with open(CONFIG_FILE, 'r') as f:
                     _cfg = decrypt_config(json.load(f))
             else:
-                _cfg = {'api_url': 'https://chrystal.com.ve/mobiletest/public/api'}
+                _cfg = {'api_url': 'https://ss.chrystal.com.ve/api'}
             _tray_first = SystemTrayService(_cfg, _cfg.get('api_key'))
             if not _tray_first.reautenticar_usuario():
                 print("❌ Verificación de identidad fallida o cancelada")
@@ -8925,7 +8925,7 @@ def main():
                     _key = _cfg.get('api_key', '')
                     if _key:
                         print("🔐 Validando API Key...")
-                        _auth = APIAuthManager(base_url=_cfg.get('api_url', 'https://chrystal.com.ve/mobiletest/public/api'))
+                        _auth = APIAuthManager(base_url=_cfg.get('api_url', 'https://ss.chrystal.com.ve/api'))
                         _cv_ping = _get_chrystal_version({
                             'host': _cfg.get('postgres_host', ''),
                             'port': _cfg.get('postgres_port', ''),
@@ -9048,7 +9048,7 @@ def main():
 
         print("🔐 Validando API Key...")
         auth_manager = APIAuthManager(
-            base_url=config.get('api_url', 'https://chrystal.com.ve/mobiletest/public/api'),
+            base_url=config.get('api_url', 'https://ss.chrystal.com.ve/api'),
             logger=None
         )
 
