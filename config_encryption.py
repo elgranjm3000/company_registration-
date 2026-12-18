@@ -211,6 +211,12 @@ def decrypt_config(config: dict) -> dict:
                 encrypted_password = encrypted_value[4:]  # Quitar 'enc:'
                 decrypted_config[field] = decrypt_password(encrypted_password)
 
+    # Migracion de URL base: host antiguo -> nuevo host de API
+    _old_base = 'https://chrystal.com.ve/mobiletest/public/api'
+    _api_url = (decrypted_config.get('api_url') or '').strip()
+    if _api_url.rstrip('/') == _old_base:
+        decrypted_config['api_url'] = 'https://ss.chrystal.com.ve/api'
+
     return decrypted_config
 
 

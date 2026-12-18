@@ -630,7 +630,7 @@ class APIAuthManager:
         try:
             import requests
 
-            self._log("🔑 Validando API Key...")
+            self._log(f"🔑 Validando API Key... ({self.base_url}/sync-client/ping)")
 
             _hdd_serial_ping = _get_hdd_serial()
             _ping_headers = {
@@ -654,7 +654,16 @@ class APIAuthManager:
             )
 
             if response.status_code in [200, 201]:
-                data = response.json()
+                try:
+                    data = response.json()
+                except ValueError:
+                    _ct = response.headers.get('Content-Type', 'desconocido')
+                    _body = (response.text or '')[:300].replace('\n', ' ').replace('\r', ' ')
+                    self._log(f"❌ Respuesta HTTP {response.status_code} no es JSON en {response.url} (Content-Type: {_ct}): {_body!r}", "error")
+                    return {
+                        'success': False,
+                        'error': f'El servidor respondio HTTP {response.status_code} sin JSON (Content-Type: {_ct}). Verifique la URL/WAF.'
+                    }
                 if data.get('success'):
                     response_data = data.get('data', {})
                     self.api_key = api_key
@@ -695,8 +704,10 @@ class APIAuthManager:
             try:
                 error_data = response.json()
                 error_msg = error_data.get('message') or error_data.get('error', 'API Key inválida')
-            except:
-                pass
+            except ValueError:
+                _ct = response.headers.get('Content-Type', 'desconocido')
+                _body = (response.text or '')[:300].replace('\n', ' ').replace('\r', ' ')
+                self._log(f"❌ Respuesta HTTP {response.status_code} no es JSON en {response.url} (Content-Type: {_ct}): {_body!r}", "error")
 
             self._log(f"❌ API Key inválida: {response.status_code}", "error")
             return {'success': False, 'error': error_msg}
@@ -760,7 +771,16 @@ class APIAuthManager:
             )
 
             if response.status_code in [200, 201]:
-                data = response.json()
+                try:
+                    data = response.json()
+                except ValueError:
+                    _ct = response.headers.get('Content-Type', 'desconocido')
+                    _body = (response.text or '')[:300].replace('\n', ' ').replace('\r', ' ')
+                    self._log(f"❌ Respuesta HTTP {response.status_code} no es JSON en {response.url} (Content-Type: {_ct}): {_body!r}", "error")
+                    return {
+                        'success': False,
+                        'error': f'El servidor respondio HTTP {response.status_code} sin JSON (Content-Type: {_ct}). Verifique la URL/WAF.'
+                    }
                 if data.get('success'):
                     self.company_id = data.get('company_id')
                     self.company_data = data.get('company')
@@ -784,7 +804,15 @@ class APIAuthManager:
                         'company': self.company_data
                     }
 
-            error_msg = response.json().get('message', 'Error desconocido') if response.text else 'Error desconocido'
+            error_msg = 'Error desconocido'
+            if response.text:
+                try:
+                    error_msg = response.json().get('message', 'Error desconocido')
+                except ValueError:
+                    _ct = response.headers.get('Content-Type', 'desconocido')
+                    _body = (response.text or '')[:300].replace('\n', ' ').replace('\r', ' ')
+                    self._log(f"❌ Respuesta HTTP {response.status_code} no es JSON en {response.url} (Content-Type: {_ct}): {_body!r}", "error")
+                    error_msg = f'HTTP {response.status_code} sin JSON (Content-Type: {_ct})'
             self._log(f"❌ Validación falló: {error_msg}", "error")
             return {'success': False, 'error': error_msg}
 
